@@ -1,10 +1,10 @@
 pipeline {
     agent any
 
-    tools {
-        maven 'Maven-3'   // Name configured in Jenkins > Manage Jenkins > Tools
-        jdk   'JDK-17'    // Name configured in Jenkins > Manage Jenkins > Tools
-    }
+   tools {
+    maven 'maven'
+    jdk 'jdk17'
+   }
 
     environment {
         IMAGE_NAME     = 'shopping-cart'
