@@ -83,7 +83,34 @@ pipeline {
                 sh "docker build -f docker/Dockerfile -t ${IMAGE_NAME}:${IMAGE_TAG} -t ${IMAGE_NAME}:latest ."
             }
         }
+        stage('Docker Hub Push') {
+            steps {
+                withCredentials([usernamePassword(
+                   credentialsId: 'dockerhub-credentials',
+                   usernameVariable: 'DOCKER_USER',
+                   passwordVariable: 'DOCKER_PASS'
+                   )]) {
+                sh '''
+                   set +x
 
+                      echo "$DOCKER_PASS" | docker login \
+                      -u "$DOCKER_USER" --password-stdin
+
+                    docker tag shopping-cart:latest \
+                      gayu369/shopping-cart:latest
+
+                    docker tag shopping-cart:${BUILD_NUMBER} \
+                      gayu369/shopping-cart:${BUILD_NUMBER}
+
+                    docker push gayu369/shopping-cart:latest
+
+                    docker push gayu369/shopping-cart:${BUILD_NUMBER}
+
+                    docker logout
+                 '''
+                 }
+             }
+        }
         stage('Deploy') {
             steps {
                 sh """
