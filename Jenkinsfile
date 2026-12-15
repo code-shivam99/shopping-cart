@@ -50,26 +50,28 @@ pipeline {
         }
 
         // NEW: SonarQube Analysis
-        stage('SonarQube Analysis') {
-            steps {
-                withSonarQubeEnv('SonarQube-New') {
+
+         stage('SonarQube Analysis') {
+             steps {
+                 withSonarQubeEnv('SonarQube-New') {
                     withCredentials([
-                        string(
-                            credentialsId: 'sonarqube-token',
-                            variable: 'SONAR_TOKEN'
-                        )
-                    ]) {
-                        sh '''
-                            mvn -B sonar:sonar \
-                            -Dsonar.projectKey=shopping-cart \
-                            -Dsonar.host.url=$SONAR_HOST_URL \
-                            -Dsonar.token=$SONAR_TOKEN
-                        '''
+                 string(
+                    credentialsId: 'sonarqube-token',
+                    variable: 'SONAR_TOKEN'
+                )
+                ]) {
+                sh '''
+                    mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar \
+                    -Dsonar.projectKey=shopping-cart \
+                    -Dsonar.projectName="Shopping Cart" \
+                    -Dsonar.host.url=$SONAR_HOST_URL \
+                    -Dsonar.token=$SONAR_TOKEN
+                '''
                     }
                 }
             }
         }
-
+        
         stage('Package') {
             steps {
                 sh 'mvn -B package -DskipTests'
