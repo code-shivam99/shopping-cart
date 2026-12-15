@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shopping Cart</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
+    header { background: #232f3e; color: #fff; padding: 16px 24px; }
+    main { display: flex; gap: 24px; padding: 24px; flex-wrap: wrap; }
+    section { background: #fff; border-radius: 8px; padding: 16px; flex: 1; min-width: 300px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    button { background: #ff9900; border: 0; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+    button.danger { background: #d9534f; color: #fff; }
+    .total { font-size: 1.2em; font-weight: bold; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header><h2>Shopping Cart</h2></header>
+  <main>
+    <section>
+      <h3>Products</h3>
+      <table id="products"><thead><tr><th>Name</th><th>Price</th><th></th></tr></thead><tbody></tbody></table>
+    </section>
+    <section>
+      <h3>Your Cart (<span id="count">0</span>)</h3>
+      <table id="cart"><thead><tr><th>Item</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="total">Total: ₹<span id="total">0.00</span></div>
+      <p><button class="danger" onclick="clearCart()">Clear cart</button></p>
+    </section>
+  </main>
+  <script>
+    async function loadProducts() {
+      const res = await fetch('/api/products');
+      const products = await res.json();
+      document.querySelector('#products tbody').innerHTML = products.map(p =>
+        `<tr><td>${p.name}</td><td>₹${p.price.toFixed(2)}</td>
+         <td><button onclick="addItem(${p.id})">Add</button></td></tr>`).join('');
+    }
+    function render(cart) {
+      document.getElementById('count').textContent = cart.totalItems;
+      document.getElementById('total').textContent = Number(cart.total).toFixed(2);
+      document.querySelector('#cart tbody').innerHTML = cart.items.map(i =>
+        `<tr><td>${i.product.name}</td><td>${i.quantity}</td><td>₹${Number(i.subtotal).toFixed(2)}</td>
+         <td><button class="danger" onclick="removeItem(${i.product.id})">Remove</button></td></tr>`).join('');
+    }
+    async function loadCart() { render(await (await fetch('/api/cart')).json()); }
+    async function addItem(id) { render(await (await fetch(`/api/cart/items?productId=${id}&quantity=1`, {method:'POST'})).json()); }
+    async function removeItem(id) { render(await (await fetch(`/api/cart/items/${id}`, {method:'DELETE'})).json()); }
+    async function clearCart() { await fetch('/api/cart', {method:'DELETE'}); loadCart(); }
+    loadProducts(); loadCart();
+  </script>
+</body>
+</html>
