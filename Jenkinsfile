@@ -3,7 +3,7 @@ pipeline {
 
    tools {
     maven 'maven'
-    jdk 'jdk17'
+    jdk 'jdk21'
    }
 
     environment {
@@ -17,6 +17,16 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
+            }
+        }
+        stage('Check Java') {
+            steps {
+        sh '''
+            echo "Checking Java version"
+            java -version
+            javac -version
+            mvn -version
+        '''
             }
         }
 
