@@ -1,10 +1,11 @@
+
 pipeline {
     agent any
 
-   tools {
-    maven 'maven'
-    jdk 'jdk21'
-   }
+    tools {
+        maven 'maven'
+        jdk 'jdk21'
+    }
 
     environment {
         IMAGE_NAME     = 'shopping-cart'
@@ -19,14 +20,15 @@ pipeline {
                 checkout scm
             }
         }
+
         stage('Check Java') {
             steps {
-        sh '''
-            echo "Checking Java version"
-            java -version
-            javac -version
-            mvn -version
-        '''
+                sh '''
+                    echo "Checking Java version"
+                    java -version
+                    javac -version
+                    mvn -version
+                '''
             }
         }
 
@@ -43,6 +45,27 @@ pipeline {
             post {
                 always {
                     junit 'target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+        // NEW: SonarQube Analysis
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube-New') {
+                    withCredentials([
+                        string(
+                            credentialsId: 'sonarqube-token',
+                            variable: 'SONAR_TOKEN'
+                        )
+                    ]) {
+                        sh '''
+                            mvn -B sonar:sonar \
+                            -Dsonar.projectKey=shopping-cart \
+                            -Dsonar.host.url=$SONAR_HOST_URL \
+                            -Dsonar.token=$SONAR_TOKEN
+                        '''
+                    }
                 }
             }
         }
@@ -70,7 +93,11 @@ pipeline {
     }
 
     post {
-        success { echo "Shopping Cart deployed: http://<server-ip>:${APP_PORT}" }
-        failure { echo 'Pipeline failed. Check the stage logs.' }
+        success {
+            echo "Shopping Cart deployed: http://<server-ip>:${APP_PORT}"
+        }
+        failure {
+            echo 'Pipeline failed. Check the stage logs.'
+        }
     }
 }
